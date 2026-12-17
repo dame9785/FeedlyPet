@@ -92,8 +92,8 @@ export default function LoginForm() {
           {/* Password */}
           <form.Field name="password">
             {(field) => (
-              <FormField label="Password" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<Lock size={18} />} description="Use at least 8 characters." required>
-                <Input id={field.name} name={field.name} type="password" placeholder="Enter your password" autoComplete="new-password" showPasswordToggle value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              <FormField label="Password" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<Lock size={18} />} required>
+                <Input id={field.name} name={field.name} type="password" placeholder="Enter your password" autoComplete="current-password" showPasswordToggle value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
           </form.Field>
@@ -113,7 +113,7 @@ export default function LoginForm() {
             </form.Subscribe>
 
             <Button type="button" variant="secondary" size="m" className="w-full" onClick={() => router.push('/register')}>
-              Dont have any account? Register
+              Dont have an account? Create one
             </Button>
           </div>
         </div>
