@@ -25,18 +25,16 @@ const sizes: Record<ButtonSize, string> = {
   lg: 'h-12 px-6 text-base',
 };
 
-export function Button({ variant = 'primary', size = 'md', loading = false, disabled, children, className = '', type = 'button', ...props }: ButtonProps) {
+export default function Button({ variant = 'primary', size = 'md', loading = false, disabled, children, className = '', type = 'button', ...props }: ButtonProps) {
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`focus-visible:outline-primary inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className} `}
+      className={`focus-visible:outline-primary inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className} `}
       {...props}
     >
       {loading && <Loader2 className="size-4 animate-spin" />}
       {children}
     </button>
-
-   
   );
 }
