@@ -1,4 +1,4 @@
-import { RegisterUserForm } from '@/components/forms/auth/RegisterUserForm';
+import RegisterUserForm from '@/components/forms/auth/RegisterUserForm';
 
 export default function RegisterPage() {
   return (

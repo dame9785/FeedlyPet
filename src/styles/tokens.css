@@ -53,4 +53,6 @@
   --radius-md: var(--fp-radius-md);
   --radius-lg: var(--fp-radius-lg);
   --radius-xl: var(--fp-radius-xl);
+
+  --font-sans: var(--font-dm-sans);
 }

@@ -9,7 +9,7 @@ import Input from '@/components/ui/Input';
 //Lucide-icons
 import { User, Mail, Lock } from 'lucide-react';
 
-export function RegisterUserForm() {
+export default function RegisterUserForm() {
   return (
     <form className="w-full max-w-md">
       <FormTitle title="Create your account" description="Join FeedlyPet and keep track of your pet's feeding routine." />
