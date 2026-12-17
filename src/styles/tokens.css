@@ -1,0 +1,56 @@
+:root {
+  /* Background */
+  --fp-background: #101b19;
+  --fp-surface: #192925;
+  --fp-surface-elevated: #22352e;
+
+  /* Brand */
+  --fp-primary: #8bc9a5;
+  --fp-primary-hover: #a0ddb8;
+  --fp-accent: #f2b880;
+
+  /* Text */
+  --fp-text-primary: #f1f5f1;
+  --fp-text-secondary: #a8b8af;
+  --fp-text-muted: #788c80;
+
+  /* Borders */
+  --fp-border: #30443b;
+
+  /* Status */
+  --fp-success: #8bc9a5;
+  --fp-danger: #e88c83;
+  --fp-warning: #f2b880;
+
+  /* Radius */
+  --fp-radius-sm: 8px;
+  --fp-radius-md: 12px;
+  --fp-radius-lg: 16px;
+  --fp-radius-xl: 24px;
+}
+
+/* Tailwind CSS 4 theme mapping */
+@theme inline {
+  --color-background: var(--fp-background);
+  --color-surface: var(--fp-surface);
+  --color-surface-elevated: var(--fp-surface-elevated);
+
+  --color-primary: var(--fp-primary);
+  --color-primary-hover: var(--fp-primary-hover);
+  --color-accent: var(--fp-accent);
+
+  --color-text-primary: var(--fp-text-primary);
+  --color-text-secondary: var(--fp-text-secondary);
+  --color-text-muted: var(--fp-text-muted);
+
+  --color-border: var(--fp-border);
+
+  --color-success: var(--fp-success);
+  --color-danger: var(--fp-danger);
+  --color-warning: var(--fp-warning);
+
+  --radius-sm: var(--fp-radius-sm);
+  --radius-md: var(--fp-radius-md);
+  --radius-lg: var(--fp-radius-lg);
+  --radius-xl: var(--fp-radius-xl);
+}
