@@ -16,8 +16,14 @@ import PasswordStrength from '@/components/ui/PasswordStrength';
 import { authClient } from '@/lib/auth-client';
 import { registerSchema } from '@/validators/auth/register.schema';
 
+import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+
 export default function RegisterUserForm() {
   const router = useRouter();
+
+  const { isRedirecting } = useAuthRedirect({
+    mode: 'guest',
+  });
 
   const form = useForm({
     defaultValues: {
@@ -61,6 +67,15 @@ export default function RegisterUserForm() {
       router.push('/');
     },
   });
+
+  //Checking is user is authenticationed
+  if (isRedirecting) {
+    return (
+      <div className="flex min-h-[300px] items-center justify-center">
+        <p className="text-text-secondary">Checking authentication...</p>
+      </div>
+    );
+  }
 
   return (
     <form
