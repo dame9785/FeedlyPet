@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import AppBackground from '@/components/layout/AppBackground';
 import './globals.css';
+import { Toaster } from 'sonner';
 
 import { DM_Sans } from 'next/font/google';
 
@@ -14,7 +15,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en">
       <body className={`${dmSans.variable} antialiased`}>
-        <AppBackground>{children}</AppBackground>
+        <AppBackground>
+          {children}
+          <Toaster position="top-right" richColors />
+        </AppBackground>
       </body>
     </html>
   );

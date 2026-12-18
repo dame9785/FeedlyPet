@@ -2,7 +2,8 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 
 import { prisma } from '@/lib/prisma';
-import { sendVerificationEmail as sendEmail } from '@/lib/email';
+import { sendVerificationEmail as sendEmail } from '@/lib/resend/sendVerficationEmail';
+import { sendResetPasswordLink } from './resend/sendResetPasswordEmail';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -12,6 +13,13 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+
+    sendResetPassword: async ({ user, url }) => {
+      await sendResetPasswordLink({
+        email: user.email,
+        url,
+      });
+    },
   },
 
   emailVerification: {

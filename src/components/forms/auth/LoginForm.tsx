@@ -3,7 +3,6 @@
 //Tanstack-form && next-navigations
 import { useForm } from '@tanstack/react-form';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 
 //Components
 import FormTitle from '@/components/ui/FormTitle';
@@ -18,10 +17,10 @@ import { loginSchema } from '@/validators/auth/login.schemas';
 import { Mail, Lock } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 
-//Sonner toast
-import { toast } from 'sonner';
 import Button from '@/components/ui/Button';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import Link from 'next/link';
+import HandleAuthError from '@/utils/handleAuthError';
 
 export default function LoginForm() {
   const router = useRouter();
@@ -41,20 +40,24 @@ export default function LoginForm() {
     },
 
     onSubmit: async ({ value }) => {
-      const { error } = await authClient.signIn.email({
-        email: value.email,
-        password: value.password,
-      });
-
-      if (error) {
-        toast.error('Login failed', {
-          description: 'Invalid email or password. Please try again!',
+      try {
+        const { error } = await authClient.signIn.email({
+          email: value.email,
+          password: value.password,
         });
 
+        if (error) {
+          HandleAuthError('Login failed', 'Invalid email or password. Please try again!');
+          return;
+        }
+
+        router.push('/');
+      } catch (error: unknown) {
+        console.error('Unexpected password reset error:', error);
+
+        HandleAuthError('Something went wrong', 'Please check your connection and try again.');
         return;
       }
-
-      router.push('/');
     },
   });
 
@@ -115,6 +118,12 @@ export default function LoginForm() {
             <Button type="button" variant="secondary" size="m" className="w-full" onClick={() => router.push('/register')}>
               Dont have an account? Create one
             </Button>
+          </div>
+
+          <div className="flex justify-center">
+            <Link href="/forgot-password" className="hover:border-link-hover hover:text-link-hover border-b border-solid duration-200">
+              Forgot your password?
+            </Link>
           </div>
         </div>
       </FormCard>

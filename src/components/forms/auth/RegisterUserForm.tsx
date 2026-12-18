@@ -17,6 +17,8 @@ import { authClient } from '@/lib/auth-client';
 import { registerSchema } from '@/validators/auth/register.schema';
 
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import HandleAuthError from '@/utils/handleAuthError';
+import HandleAuthSuccess from '@/utils/handleAuthSuccess';
 
 export default function RegisterUserForm() {
   const router = useRouter();
@@ -39,32 +41,34 @@ export default function RegisterUserForm() {
     },
 
     onSubmit: async ({ value }) => {
-      const { error } = await authClient.signUp.email({
-        name: value.name,
-        email: value.email,
-        password: value.password,
-      });
-
-      // Handle registration errors
-      if (error) {
-        const message = error.message?.toLowerCase() ?? '';
-
-        const isEmailTaken = message.includes('already') || message.includes('exists');
-
-        toast.error(isEmailTaken ? 'Email already registered' : 'Registration failed', {
-          description: isEmailTaken ? 'An account with this email address already exists.' : error.message || 'Something went wrong. Please try again.',
+      try {
+        const { error } = await authClient.signUp.email({
+          name: value.name,
+          email: value.email,
+          password: value.password,
         });
 
-        console.error('Registration failed:', error);
+        // Handle registration errors
+        if (error) {
+          const message = error.message?.toLowerCase() ?? '';
+          const isEmailTaken = message.includes('already') || message.includes('exists');
+
+          HandleAuthError(isEmailTaken ? 'Email already registered' : 'Registration failed', isEmailTaken ? 'An account with this email address already exists.' : error.message || 'Something went wrong. Please try again.');
+
+          console.error('Registration failed:', error);
+          return;
+        }
+
+        // Registration successful
+        HandleAuthSuccess('Account created successfully!', 'Welcome to FeedlyPet! Your account is ready.');
+
+        router.push('/');
+      } catch (error: unknown) {
+        console.error('Unexpected password reset error:', error);
+
+        HandleAuthError('Something went wrong', 'Please check your connection and try again.');
         return;
       }
-
-      // Registration successful
-      toast.success('Account created successfully!', {
-        description: 'Welcome to FeedlyPet! Your account is ready.',
-      });
-
-      router.push('/');
     },
   });
 
