@@ -71,7 +71,7 @@ export default function RegisterUserForm() {
   //Checking is user is authenticationed
   if (isRedirecting) {
     return (
-      <div className="flex min-h-[300px] items-center justify-center">
+      <div className="flex min-h-75 items-center justify-center">
         <p className="text-text-secondary">Checking authentication...</p>
       </div>
     );

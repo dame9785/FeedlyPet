@@ -10,15 +10,14 @@ export default function AppBackground({ children }: AppBackgroundProps) {
     <div className="bg-background relative min-h-screen overflow-hidden">
       {/* Background glow */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="bg-primary/10 absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full blur-[120px]" />
-        <div className="bg-primary/10 absolute -right-40 -bottom-40 h-[500px] w-[500px] rounded-full blur-[120px]" />
+        <div className="bg-primary/10 absolute -top-40 -left-40 h-125 w-125 rounded-full blur-[120px]" />
+        <div className="bg-primary/10 absolute -right-40 -bottom-40 h-125 w-125 rounded-full blur-[120px]" />
       </div>
 
       {/* Decorative curves */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="border-primary/10 absolute top-20 -left-20 h-80 w-[600px] -rotate-12 rounded-[50%] border" />
-
-        <div className="border-primary/10 absolute -right-20 -bottom-20 h-80 w-[600px] -rotate-12 rounded-[50%] border" />
+        <div className="border-primary/10 absolute top-20 -left-20 h-80 w-150 -rotate-12 rounded-[50%] border" />
+        <div className="border-primary/10 absolute -right-20 -bottom-20 h-80 w-150 -rotate-12 rounded-[50%] border" />
       </div>
 
       {/* Paw prints */}
