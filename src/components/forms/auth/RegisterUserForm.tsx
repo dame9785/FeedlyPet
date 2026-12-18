@@ -4,7 +4,6 @@ import { useForm } from '@tanstack/react-form';
 import { useRouter } from 'next/navigation';
 
 import { UserRound, Mail, Lock, Check, X } from 'lucide-react';
-import { toast } from 'sonner';
 
 import FormCard from '@/components/ui/FormCard';
 import FormField from '@/components/ui/FormField';
