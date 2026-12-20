@@ -29,7 +29,7 @@ export default function FormField({ label, htmlFor, error, description, required
       {children}
 
       {error && (
-        <p className="text-danger text-sm" role="alert">
+        <p className="text-danger text-md" role="alert">
           {error}
         </p>
       )}

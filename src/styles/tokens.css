@@ -31,6 +31,28 @@
   /* Links */
   --fp-link: var(--fp-primary);
   --fp-link-hover: var(--fp-primary-hover);
+
+  /* Typography - Font sizes */
+  --fp-text-xs: 0.75rem; /* 12px */
+  --fp-text-sm: 0.875rem; /* 14px */
+  --fp-text-base: 1rem; /* 16px */
+  --fp-text-lg: 1.125rem; /* 18px */
+
+  /* Responsive headings */
+  --fp-heading-sm: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  --fp-heading-md: clamp(1.25rem, 1rem + 1vw, 1.5rem);
+  --fp-heading-lg: clamp(1.5rem, 1.1rem + 1.5vw, 1.875rem);
+  --fp-heading-xl: clamp(1.875rem, 1.3rem + 2vw, 2.25rem);
+  --fp-heading-2xl: clamp(2.25rem, 1.5rem + 3vw, 3rem);
+
+  /* Line heights */
+  --fp-leading-tight: 1.2;
+  --fp-leading-normal: 1.5;
+  --fp-leading-relaxed: 1.7;
+
+  /* Letter spacing */
+  --fp-tracking-tight: -0.025em;
+  --fp-tracking-normal: 0;
 }
 
 /* Tailwind CSS 4 theme mapping */
@@ -62,4 +84,16 @@
 
   --color-link: var(--fp-link);
   --color-link-hover: var(--fp-link-hover);
+
+  /* Typography */
+  --text-xs: var(--fp-text-xs);
+  --text-sm: var(--fp-text-sm);
+  --text-base: var(--fp-text-base);
+  --text-lg: var(--fp-text-lg);
+
+  --text-heading-sm: var(--fp-heading-sm);
+  --text-heading-md: var(--fp-heading-md);
+  --text-heading-lg: var(--fp-heading-lg);
+  --text-heading-xl: var(--fp-heading-xl);
+  --text-heading-2xl: var(--fp-heading-2xl);
 }

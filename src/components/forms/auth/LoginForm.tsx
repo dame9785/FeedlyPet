@@ -61,6 +61,7 @@ export default function LoginForm() {
     },
   });
 
+  //Google sign in
   const handleGoogleLogin = async () => {
     try {
       await authClient.signIn.social({
