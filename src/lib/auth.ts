@@ -10,6 +10,11 @@ export const auth = betterAuth({
     provider: 'mysql',
   }),
 
+  session: {
+    expiresIn: 60 * 60 * 24 * 7, // 7 dagar
+    updateAge: 60 * 60 * 24,
+  },
+
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,

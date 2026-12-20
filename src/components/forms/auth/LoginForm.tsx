@@ -29,6 +29,7 @@ export default function LoginForm() {
     defaultValues: {
       email: '',
       password: '',
+      rememberMe: false,
     },
     validators: {
       onSubmit: loginSchema,
@@ -40,6 +41,7 @@ export default function LoginForm() {
         const { error } = await authClient.signIn.email({
           email: value.email,
           password: value.password,
+          rememberMe: value.rememberMe,
         });
 
         if (error) {
@@ -85,6 +87,16 @@ export default function LoginForm() {
               <FormField label="Password" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<Lock size={18} />} required>
                 <Input id={field.name} name={field.name} type="password" placeholder="Enter your password" autoComplete="current-password" showPasswordToggle value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
+            )}
+          </form.Field>
+
+          <form.Field name="rememberMe">
+            {(field) => (
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={field.state.value} onChange={(event) => field.handleChange(event.target.checked)} />
+
+                <span>Kom ihåg mig</span>
+              </label>
             )}
           </form.Field>
 
