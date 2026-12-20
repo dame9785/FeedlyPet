@@ -18,16 +18,12 @@ import { Mail, Lock } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 
 import Button from '@/components/ui/Button';
-import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+
 import Link from 'next/link';
 import HandleAuthError from '@/utils/handleAuthError';
 
 export default function LoginForm() {
   const router = useRouter();
-
-  const { isRedirecting } = useAuthRedirect({
-    mode: 'guest',
-  });
 
   const form = useForm({
     defaultValues: {
@@ -60,15 +56,6 @@ export default function LoginForm() {
       }
     },
   });
-
-  //Checking is user is authenticationed
-  if (isRedirecting) {
-    return (
-      <div className="flex min-h-75 items-center justify-center">
-        <p className="text-text-secondary">Checking authentication...</p>
-      </div>
-    );
-  }
 
   return (
     <form

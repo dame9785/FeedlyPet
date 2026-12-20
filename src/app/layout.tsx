@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import AppBackground from '@/components/layout/AppBackground';
+import LogoutButton from '@/components/auth/LogoutButton';
 import './globals.css';
 import { Toaster } from 'sonner';
 
