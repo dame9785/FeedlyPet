@@ -19,6 +19,8 @@ import { authClient } from '@/lib/auth-client';
 
 import Button from '@/components/ui/Button';
 
+import GoogleIcon from '@/components/icons/GoogleIcon';
+
 import Link from 'next/link';
 import HandleAuthError from '@/utils/handleAuthError';
 
@@ -58,6 +60,19 @@ export default function LoginForm() {
       }
     },
   });
+
+  const handleGoogleLogin = async () => {
+    try {
+      await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: '/',
+      });
+    } catch (error: unknown) {
+      console.error('Google login error:', error);
+
+      HandleAuthError('Google login failed', 'Something went wrong. Please try again.');
+    }
+  };
 
   return (
     <form
@@ -99,6 +114,13 @@ export default function LoginForm() {
               </label>
             )}
           </form.Field>
+
+          <Button type="button" variant="secondary" size="m" className="w-full" onClick={handleGoogleLogin}>
+            <span className="flex items-center justify-center gap-3">
+              <GoogleIcon />
+              Continue with Google
+            </span>
+          </Button>
 
           {/* Form actions */}
           <div className="mt-3 flex flex-col gap-3">
