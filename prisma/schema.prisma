@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,17 +8,17 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String    @db.Text
+  id            String   @id
+  name          String   @db.Text
   email         String
-  emailVerified Boolean   @default(false)
-  image         String?   @db.Text
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  emailVerified Boolean  @default(false)
+  image         String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  pets Pet[]
+  sessions Session[]
+  accounts Account[]
+  pets     Pet[]
 
   @@unique([email])
   @@map("user")
@@ -80,22 +75,25 @@ model Verification {
 enum PetSpecies {
   DOG
   CAT
+  RABBIT
+  BIRD
   OTHER
 }
 
-enum FoodType {
-  DRY
-  WET
-  RAW
-  OTHER
+enum PetSex {
+  MALE
+  FEMALE
+  UNKNOWN
 }
 
 model Pet {
-  id        String     @id @default(cuid())
-  name      String
-  species   PetSpecies
-  birthDate DateTime?
-  notes     String?    @db.Text
+  id                   String     @id @default(cuid())
+  name                 String
+  birthDate            DateTime?  @db.Date
+  birthDateIsEstimated Boolean    @default(false)
+  sex                  PetSex     @default(UNKNOWN)
+  species              PetSpecies
+  weightKg             Decimal?   @db.Decimal(6, 2)
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -112,7 +110,6 @@ model Pet {
 model FeedingLog {
   id          String   @id @default(cuid())
   amountGrams Int
-  foodType    FoodType
   foodName    String?
   fedAt       DateTime @default(now())
   notes       String?  @db.Text
