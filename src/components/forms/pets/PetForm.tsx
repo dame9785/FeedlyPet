@@ -9,6 +9,7 @@ import FormTitle from '@/components/ui/FormTitle';
 import FormField from '@/components/ui/FormField';
 import Input from '@/components/ui/Input';
 import SpeciesSelector from '@/components/forms/pets/SpeciesSelector';
+import SexSelector from '@/components/forms/pets/SexSelector';
 
 //Lucide-react icons
 import { User2 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { newPetSchema, type NewPetFormValues } from '@/validators/pets/newPet.sc
 
 //Utils
 import handleFormError from '@/utils/handleFormError';
+import Button from '@/components/ui/Button';
 
 export default function PetForm() {
   const defaultValues: NewPetFormValues = {
@@ -66,6 +68,47 @@ export default function PetForm() {
             )}
           </form.Field>
 
+          {/* Weight */}
+          <form.Field name="weightKg">
+            {(field) => (
+              <FormField label="Weight (kg)" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="number"
+                  placeholder="Enter your pets weight (kg)"
+                  value={field.state.value ?? ''}
+                  onChange={(event) => {
+                    const value = event.target.value;
+
+                    field.handleChange(value === '' ? undefined : Number(value));
+                  }}
+                  onBlur={field.handleBlur}
+                />
+              </FormField>
+            )}
+          </form.Field>
+
+          {/*BirthDate */}
+          <form.Field name="birthDay">
+            {(field) => (
+              <FormField label="birthDay" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<User2 size={18} />} required>
+                <Input id={field.name} name={field.name} type="date" placeholder="Enter your pets birth day" autoComplete="birthDay" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              </FormField>
+            )}
+          </form.Field>
+
+          {/* Birth date estimated */}
+          <form.Field name="birthDateIsEstimated">
+            {(field) => (
+              <label className="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={field.state.value} onChange={(event) => field.handleChange(event.target.checked)} className="accent-primary size-4 cursor-pointer" />
+
+                <span className="text-text-secondary text-sm">This is an estimated birth date</span>
+              </label>
+            )}
+          </form.Field>
+
           {/* Species */}
           <form.Field name="species">
             {(field) => (
@@ -74,6 +117,30 @@ export default function PetForm() {
               </FormField>
             )}
           </form.Field>
+
+          {/* Sex */}
+          <form.Field name="sex">
+            {(field) => (
+              <FormField label="Sex" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
+                <SexSelector value={field.state.value} onChange={field.handleChange} />
+              </FormField>
+            )}
+          </form.Field>
+
+          {/* Form actions */}
+          <div className="mt-3 flex flex-col gap-3">
+            <form.Subscribe
+              selector={(state) => ({
+                isSubmitting: state.isSubmitting,
+              })}
+            >
+              {({ isSubmitting }) => (
+                <Button type="submit" variant="primary" size="m" className="w-full" disabled={isSubmitting} loading={isSubmitting}>
+                  {isSubmitting ? 'Creating...' : 'Create'}
+                </Button>
+              )}
+            </form.Subscribe>
+          </div>
         </div>
       </FormCard>
     </form>

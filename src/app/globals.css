@@ -11,3 +11,9 @@ body {
   color: var(--fp-text-primary);
   font-family: var(--font-dm-sans), sans-serif;
 }
+
+/*Calandar icon color change*/
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(75%) sepia(20%) saturate(600%) hue-rotate(95deg);
+  cursor: pointer;
+}
