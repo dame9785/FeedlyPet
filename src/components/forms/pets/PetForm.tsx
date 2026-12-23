@@ -1,27 +1,34 @@
 'use client';
 
-//Tanstak react-form
+// TanStack React Form
 import { useForm } from '@tanstack/react-form';
+import { useRouter } from 'next/navigation';
 
-//Components
+// Components
 import FormCard from '@/components/ui/FormCard';
 import FormTitle from '@/components/ui/FormTitle';
 import FormField from '@/components/ui/FormField';
 import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
 import SpeciesSelector from '@/components/forms/pets/SpeciesSelector';
 import SexSelector from '@/components/forms/pets/SexSelector';
 
-//Lucide-react icons
+// Lucide-react icons
 import { User2 } from 'lucide-react';
 
-//Validation schemas
+// Validation schemas
 import { newPetSchema, type NewPetFormValues } from '@/validators/pets/newPet.schemas';
 
-//Utils
+// Utils
 import handleFormError from '@/utils/handleFormError';
-import Button from '@/components/ui/Button';
+
+// Services
+import { createPet } from '@/services/pet.service';
+import handleFormSuccess from '@/utils/handleFormSuccess';
 
 export default function PetForm() {
+  const router = useRouter();
+
   const defaultValues: NewPetFormValues = {
     name: '',
     species: 'DOG',
@@ -39,8 +46,24 @@ export default function PetForm() {
     },
     onSubmit: async ({ value }) => {
       try {
+        const result = await createPet(value);
+
+        if (!result.success) {
+          if (result.error.code === 'VALIDATION_ERROR') {
+            console.log('Server validation errors:', result.error.fieldErrors);
+            return;
+          }
+
+          handleFormError('Failed to add pet', result.error.message);
+          return;
+        }
+
+        // Success
+        handleFormSuccess('Pet Successfully created', '');
+        router.push('/pets');
       } catch (error: unknown) {
-        console.error('Unexpected password reset error:', error);
+        console.error('Unexpected error creating pet:', error);
+
         handleFormError('Failed to add pet', 'Please check your connection and try again.');
       }
     },
@@ -62,8 +85,8 @@ export default function PetForm() {
           {/* Name */}
           <form.Field name="name">
             {(field) => (
-              <FormField label="name" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<User2 size={18} />} required>
-                <Input id={field.name} name={field.name} type="text" placeholder="Enter your pets name" autoComplete="name" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              <FormField label="Name" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<User2 size={18} />} required>
+                <Input id={field.name} name={field.name} type="text" placeholder="Enter your pet's name" autoComplete="off" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
           </form.Field>
@@ -76,6 +99,8 @@ export default function PetForm() {
                   id={field.name}
                   name={field.name}
                   type="number"
+                  min="0"
+                  step="0.01"
                   placeholder="Enter your pet's weight (kg)"
                   value={field.state.value ?? ''}
                   onChange={(event) => {
@@ -101,11 +126,13 @@ export default function PetForm() {
           {/* Birth date estimated */}
           <form.Field name="birthDateIsEstimated">
             {(field) => (
-              <label className="flex cursor-pointer items-center gap-2">
-                <input type="checkbox" checked={field.state.value} onChange={(event) => field.handleChange(event.target.checked)} className="accent-primary size-4 cursor-pointer" />
+              <div className="flex items-center gap-2">
+                <input id="birthDateIsEstimated" type="checkbox" checked={field.state.value} onChange={(event) => field.handleChange(event.target.checked)} className="accent-primary size-4 cursor-pointer" />
 
-                <span className="text-text-secondary text-sm">This is an estimated birth date</span>
-              </label>
+                <label htmlFor="birthDateIsEstimated" className="text-text-secondary cursor-pointer text-sm">
+                  This is an estimated birth date
+                </label>
+              </div>
             )}
           </form.Field>
 
@@ -113,7 +140,7 @@ export default function PetForm() {
           <form.Field name="species">
             {(field) => (
               <FormField label="Species" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
-                <SpeciesSelector value={field.state.value} onChange={field.handleChange}></SpeciesSelector>
+                <SpeciesSelector value={field.state.value} onChange={field.handleChange} />
               </FormField>
             )}
           </form.Field>
