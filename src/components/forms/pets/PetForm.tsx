@@ -26,7 +26,7 @@ export default function PetForm() {
     name: '',
     species: 'DOG',
     sex: 'UNKNOWN',
-    birthDay: '',
+    birthDate: '',
     birthDateIsEstimated: false,
     weightKg: undefined,
   };
@@ -71,12 +71,12 @@ export default function PetForm() {
           {/* Weight */}
           <form.Field name="weightKg">
             {(field) => (
-              <FormField label="Weight (kg)" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
+              <FormField label="Weight (kg)" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined}>
                 <Input
                   id={field.name}
                   name={field.name}
                   type="number"
-                  placeholder="Enter your pets weight (kg)"
+                  placeholder="Enter your pet's weight (kg)"
                   value={field.state.value ?? ''}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -89,11 +89,11 @@ export default function PetForm() {
             )}
           </form.Field>
 
-          {/*BirthDate */}
-          <form.Field name="birthDay">
+          {/* Birth date */}
+          <form.Field name="birthDate">
             {(field) => (
-              <FormField label="birthDay" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<User2 size={18} />} required>
-                <Input id={field.name} name={field.name} type="date" placeholder="Enter your pets birth day" autoComplete="birthDay" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              <FormField label="Birth date" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined}>
+                <Input id={field.name} name={field.name} type="date" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
           </form.Field>
