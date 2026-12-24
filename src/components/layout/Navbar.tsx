@@ -39,7 +39,7 @@ export default function Navbar() {
     <header className="border-border bg-surface sticky top-0 z-50 w-full border-b">
       <nav className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3" aria-label="FeedlyPet startsida">
+        <Link href="/dashboard" className="flex items-center gap-3" aria-label="FeedlyPet startsida">
           <div className="bg-primary text-background flex size-10 items-center justify-center rounded-xl">
             <PawPrint size={22} strokeWidth={2.5} />
           </div>

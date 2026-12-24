@@ -5,20 +5,17 @@ export function proxy(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
   const { pathname } = request.nextUrl;
 
-  // Public routes
   const publicRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
 
   const isPublicRoute = publicRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
-  // Not logged in: redirect to login
+  // No session cookie: redirect protected routes to login
   if (!sessionCookie && !isPublicRoute) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  // Already logged in: redirect away from auth pages
-  if (sessionCookie && isPublicRoute) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
-  }
+  // Let public routes render, even if a session cookie exists.
+  // Better Auth validates the actual session in the server layout.
 
   return NextResponse.next();
 }

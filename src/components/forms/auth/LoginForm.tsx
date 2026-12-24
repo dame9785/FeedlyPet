@@ -51,7 +51,7 @@ export default function LoginForm() {
           return;
         }
 
-        router.push('/');
+        router.push('/dashboard');
       } catch (error: unknown) {
         console.error('Unexpected password reset error:', error);
 
@@ -66,7 +66,7 @@ export default function LoginForm() {
     try {
       await authClient.signIn.social({
         provider: 'google',
-        callbackURL: '/',
+        callbackURL: '/dashboard',
       });
     } catch (error: unknown) {
       console.error('Google login error:', error);
