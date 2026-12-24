@@ -21,19 +21,3 @@ export async function createPet(data: NewPetFormValues): Promise<ApiResponse<Pet
     return handleServiceError();
   }
 }
-
-export async function getPets(): Promise<ApiResponse<PetResponse>> {
-  try {
-    const response = await fetch(`${API_BASE}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    const result = (await response.json()) as ApiResponse<PetResponse>;
-    return result;
-  } catch {
-    return handleServiceError();
-  }
-}
