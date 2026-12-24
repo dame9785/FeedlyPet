@@ -18,6 +18,6 @@ export async function createPet(data: NewPetFormValues): Promise<ApiResponse<Pet
     const result = (await response.json()) as ApiResponse<PetResponse>;
     return result;
   } catch {
-    return handleServiceError<PetResponse>();
+    return handleServiceError();
   }
 }

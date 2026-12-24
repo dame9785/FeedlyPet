@@ -21,10 +21,10 @@ import { newPetSchema, type NewPetFormValues } from '@/validators/pets/newPet.sc
 
 // Utils
 import handleFormError from '@/utils/handleFormError';
+import handleFormSuccess from '@/utils/handleFormSuccess';
 
 // Services
 import { createPet } from '@/services/pet.service';
-import handleFormSuccess from '@/utils/handleFormSuccess';
 
 export default function PetForm() {
   const router = useRouter();
@@ -49,13 +49,59 @@ export default function PetForm() {
         const result = await createPet(value);
 
         if (!result.success) {
-          if (result.error.code === 'VALIDATION_ERROR') {
-            console.log('Server validation errors:', result.error.fieldErrors);
-            return;
-          }
+          switch (result.error.code) {
+            case 'VALIDATION_ERROR':
+              const errors = result.error.fieldErrors;
 
-          handleFormError('Failed to add pet', result.error.message);
-          return;
+              form.setFieldMeta('name', (meta) => ({
+                ...meta,
+                errorMap: {
+                  ...meta.errorMap,
+                  onSubmit: errors?.name?.[0],
+                },
+              }));
+
+              form.setFieldMeta('weightKg', (meta) => ({
+                ...meta,
+                errorMap: {
+                  ...meta.errorMap,
+                  onSubmit: errors?.weightKg?.[0],
+                },
+              }));
+
+              form.setFieldMeta('birthDate', (meta) => ({
+                ...meta,
+                errorMap: {
+                  ...meta.errorMap,
+                  onSubmit: errors?.birthDate?.[0],
+                },
+              }));
+
+              form.setFieldMeta('species', (meta) => ({
+                ...meta,
+                errorMap: {
+                  ...meta.errorMap,
+                  onSubmit: errors?.species?.[0],
+                },
+              }));
+
+              form.setFieldMeta('sex', (meta) => ({
+                ...meta,
+                errorMap: {
+                  ...meta.errorMap,
+                  onSubmit: errors?.sex?.[0],
+                },
+              }));
+
+              return;
+            case 'NETWORK_ERROR':
+              console.log('Network error:', result);
+              handleFormError('Network error', 'Network error please try again.');
+              return;
+            default:
+              handleFormError('Failed to add pet', result.error.message);
+              return;
+          }
         }
 
         // Success
@@ -64,7 +110,7 @@ export default function PetForm() {
       } catch (error: unknown) {
         console.error('Unexpected error creating pet:', error);
 
-        handleFormError('Failed to add pet', 'Please check your connection and try again.');
+        handleFormError('Something went wrong', 'Please try again later.');
       }
     },
   });
@@ -85,7 +131,7 @@ export default function PetForm() {
           {/* Name */}
           <form.Field name="name">
             {(field) => (
-              <FormField label="Name" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<User2 size={18} />} required>
+              <FormField label="Name" htmlFor={field.name} error={field.state.meta.errors[0]?.message ?? (typeof field.state.meta.errorMap.onSubmit === 'string' ? field.state.meta.errorMap.onSubmit : undefined)} icon={<User2 size={18} />} required>
                 <Input id={field.name} name={field.name} type="text" placeholder="Enter your pet's name" autoComplete="off" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
@@ -94,7 +140,7 @@ export default function PetForm() {
           {/* Weight */}
           <form.Field name="weightKg">
             {(field) => (
-              <FormField label="Weight (kg)" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined}>
+              <FormField label="Weight (kg)" htmlFor={field.name} error={field.state.meta.errors[0]?.message ?? (typeof field.state.meta.errorMap.onSubmit === 'string' ? field.state.meta.errorMap.onSubmit : undefined)}>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -117,7 +163,7 @@ export default function PetForm() {
           {/* Birth date */}
           <form.Field name="birthDate">
             {(field) => (
-              <FormField label="Birth date" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined}>
+              <FormField label="Birth date" htmlFor={field.name} error={field.state.meta.errors[0]?.message ?? (typeof field.state.meta.errorMap.onSubmit === 'string' ? field.state.meta.errorMap.onSubmit : undefined)}>
                 <Input id={field.name} name={field.name} type="date" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
@@ -139,7 +185,7 @@ export default function PetForm() {
           {/* Species */}
           <form.Field name="species">
             {(field) => (
-              <FormField label="Species" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
+              <FormField label="Species" htmlFor={field.name} error={field.state.meta.errors[0]?.message ?? (typeof field.state.meta.errorMap.onSubmit === 'string' ? field.state.meta.errorMap.onSubmit : undefined)} required>
                 <SpeciesSelector value={field.state.value} onChange={field.handleChange} />
               </FormField>
             )}
@@ -148,7 +194,7 @@ export default function PetForm() {
           {/* Sex */}
           <form.Field name="sex">
             {(field) => (
-              <FormField label="Sex" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
+              <FormField label="Sex" htmlFor={field.name} error={field.state.meta.errors[0]?.message ?? (typeof field.state.meta.errorMap.onSubmit === 'string' ? field.state.meta.errorMap.onSubmit : undefined)} required>
                 <SexSelector value={field.state.value} onChange={field.handleChange} />
               </FormField>
             )}

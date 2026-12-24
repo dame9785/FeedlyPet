@@ -10,7 +10,6 @@ export async function createPet(formValue: unknown, userId: string): Promise<Api
   try {
     // Validate input
     const validation = newPetSchema.safeParse(formValue);
-
     if (!validation.success) {
       return {
         success: false,

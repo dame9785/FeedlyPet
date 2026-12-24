@@ -4,7 +4,7 @@ import { PET_SPECIES, PET_SEX } from '@/types/pet/pet';
 
 export const newPetSchema = z
   .object({
-    name: z.string().trim().min(2, 'Name must contain at least 2 characters.').max(100, 'Name cannot exceed 100 characters.'),
+    name: z.string().trim().min(2, 'Name must contain at least 2 characters.').max(100),
 
     species: z.enum(PET_SPECIES, {
       error: 'Please select a species.',
