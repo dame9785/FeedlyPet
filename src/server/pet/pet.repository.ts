@@ -15,3 +15,11 @@ export async function create(formValue: NewPetFormValues, userId: string): Promi
     },
   });
 }
+
+export async function getPets(userId: string): Promise<Pet[]> {
+  return await prisma.pet.findMany({
+    where: {
+      userId,
+    },
+  });
+}
