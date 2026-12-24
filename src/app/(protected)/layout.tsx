@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { auth } from '@/lib/auth';
 import AppBackground from '@/components/layout/AppBackground';
-import LogoutButton from '@/components/auth/LogoutButton';
+import Navbar from '@/components/layout/Navbar';
 
 export const instant = false;
 
@@ -19,7 +19,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
 
   return (
     <AppBackground>
-      <LogoutButton></LogoutButton>
+      <Navbar />
       <main>{children}</main>
     </AppBackground>
   );
