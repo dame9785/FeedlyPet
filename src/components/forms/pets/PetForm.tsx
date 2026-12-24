@@ -23,8 +23,8 @@ import { newPetSchema, type NewPetFormValues } from '@/validators/pets/newPet.sc
 import handleFormError from '@/utils/handleFormError';
 import handleFormSuccess from '@/utils/handleFormSuccess';
 
-// Services
-import { createPet } from '@/services/pet.service';
+//Actions
+import { createPetAction } from '@/actions/pet.actions';
 
 export default function PetForm() {
   const router = useRouter();
@@ -46,7 +46,7 @@ export default function PetForm() {
     },
     onSubmit: async ({ value }) => {
       try {
-        const result = await createPet(value);
+        const result = await createPetAction(value);
 
         if (!result.success) {
           switch (result.error.code) {
