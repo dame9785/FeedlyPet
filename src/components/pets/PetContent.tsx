@@ -1,6 +1,8 @@
 import PetCard from '@/components/pets/PetCard';
+import { Pet } from '@/generated/prisma/client';
 
 import { getPets } from '@/server/pet/pet.service';
+import { PetResponse } from '@/types/pet/pet';
 import { getSession } from '@/utils/getSession';
 
 import { redirect } from 'next/navigation';
@@ -16,7 +18,7 @@ export default async function PetsContent() {
     throw new Error('Failed to fetch pets.');
   }
 
-  const pets = result.data.map((pet) => ({
+  const pets = result.data.map((pet: Pet) => ({
     ...pet,
     birthDate: pet.birthDate?.toISOString() ?? null,
     weightKg: pet.weightKg?.toString() ?? null,
@@ -36,7 +38,7 @@ export default async function PetsContent() {
 
       {pets.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {pets.map((pet) => (
+          {pets.map((pet: PetResponse) => (
             <PetCard key={pet.id} pet={pet} />
           ))}
         </div>

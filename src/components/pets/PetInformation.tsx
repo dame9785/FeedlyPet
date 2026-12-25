@@ -11,7 +11,7 @@ export default function PetInformation({ pet, age }: Props) {
       <div className="bg-surface-elevated rounded-lg p-3">
         <p className="text-text-muted text-xs font-medium">Age</p>
 
-        <p className="text-text-primary mt-1 text-base font-semibold">{age !== null ? `${pet.birthDateIsEstimated ? '~' : ''}${age} ${age === 1 ? 'year' : 'years'}` : 'Not specified'}</p>
+        <p className="text-text-primary mt-1 text-base font-semibold">{age !== 0 || null ? age : 'Not specified'}</p>
       </div>
 
       <div className="bg-surface-elevated rounded-lg p-3">

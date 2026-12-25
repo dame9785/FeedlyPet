@@ -4,12 +4,12 @@ import { getSession } from '@/utils/getSession';
 
 import { createPet } from '@/server/pet/pet.service';
 
-import type { ApiResponse } from '@/types/api/api-response';
+import type { ServiceResponse } from '@/types/api/response';
 import type { PetResponse } from '@/types/pet/pet';
 
 import type { NewPetFormValues } from '@/validators/pets/newPet.schemas';
 
-export async function createPetAction(data: NewPetFormValues): Promise<ApiResponse<PetResponse>> {
+export async function createPetAction(data: NewPetFormValues): Promise<ServiceResponse<PetResponse>> {
   try {
     // Get authenticated session
     const session = await getSession();

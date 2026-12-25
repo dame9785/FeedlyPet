@@ -15,4 +15,5 @@ export type PetResponse = {
   userId: string;
   createdAt: string;
   updatedAt: string;
+  slug: string;
 };

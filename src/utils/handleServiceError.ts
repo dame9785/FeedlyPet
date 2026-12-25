@@ -1,6 +1,6 @@
-import type { ApiResponse } from '@/types/api/api-response';
+import type { ServiceResponse } from '@/types/api/response';
 
-export default function handleServiceError<T>(): ApiResponse<T> {
+export default function handleServiceError<T>(): ServiceResponse<T> {
   return {
     success: false,
     error: {

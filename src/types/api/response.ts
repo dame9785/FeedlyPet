@@ -1,9 +1,9 @@
-export type ApiSuccess<T> = {
+export type ServiceSuccess<T> = {
   success: true;
   data: T;
 };
 
-export type ApiError = {
+export type ServiceError = {
   success: false;
   error: {
     code: string;
@@ -12,4 +12,4 @@ export type ApiError = {
   };
 };
 
-export type ApiResponse<T> = ApiSuccess<T> | ApiError;
+export type ServiceResponse<T> = ServiceSuccess<T> | ServiceError;

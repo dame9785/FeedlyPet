@@ -94,6 +94,7 @@ model Pet {
   sex                  PetSex     @default(UNKNOWN)
   species              PetSpecies
   weightKg             Decimal?   @db.Decimal(6, 2)
+  slug                 String     @unique @db.VarChar(191)
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
