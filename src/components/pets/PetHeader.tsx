@@ -11,7 +11,6 @@ export default function PetHeader({ pet }: Props) {
     <div className="relative flex items-start justify-between gap-3 p-5">
       <div className="min-w-0">
         <h2 className="text-heading-sm text-text-primary truncate font-semibold tracking-tight">{pet.name}</h2>
-
         <p className="text-text-secondary mt-1 text-sm">{speciesLabels[pet.species]}</p>
       </div>
 

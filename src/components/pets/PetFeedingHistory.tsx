@@ -1,8 +1,13 @@
+'use client';
+
+import { useMemo, useRef, useState } from 'react';
 import { FeedingLog } from '@/generated/prisma/client';
 import PetMealCard from './PetMealCard';
+import { CalendarDays } from 'lucide-react';
 
 type Props = {
   feedingLogs: FeedingLog[];
+  initialDate: string;
 };
 
 const dateKeyFormatter = new Intl.DateTimeFormat('sv-SE', {
@@ -17,51 +22,68 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Stockholm',
 });
 
-export default function PetFeedingHistory({ feedingLogs }: Props) {
-  if (feedingLogs.length === 0) {
-    return (
-      <div className="border-border bg-surface rounded-2xl border p-8 text-center">
-        <h3 className="font-semibold">No feeding history yet</h3>
-        <p className="text-secondary mt-2 text-sm">Start by recording your pets first meal.</p>
-      </div>
-    );
-  }
+export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
+  const [selectedDate, setSelectedDate] = useState(initialDate);
 
-  const groupedFeedingLogs = Object.groupBy(feedingLogs, (feeding) => dateKeyFormatter.format(feeding.fedAt));
+  const selectedMeals = useMemo(() => feedingLogs.filter((meal) => dateKeyFormatter.format(meal.fedAt) === selectedDate).sort((a, b) => a.fedAt.getTime() - b.fedAt.getTime()), [feedingLogs, selectedDate]);
 
-  const sortedDays = Object.entries(groupedFeedingLogs).sort(([dateA], [dateB]) => dateB.localeCompare(dateA));
+  const dailyTotal = selectedMeals.reduce((total, meal) => total + meal.amountGrams, 0);
+
+  const formattedDate = selectedDate ? dateFormatter.format(new Date(`${selectedDate}T12:00:00`)) : '';
+
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {sortedDays.map(([date, meals]) => {
-        if (!meals) return null;
+    <div className="space-y-5">
+      {/* Date selector */}
+      <div className="border-border bg-surface flex items-center justify-between gap-4 rounded-2xl border p-5">
+        <div>
+          <p className="text-secondary text-sm">Selected day</p>
+          <h2 className="text-lg font-semibold">{formattedDate}</h2>
+        </div>
 
-        const dailyTotal = meals.reduce((total, meal) => total + meal.amountGrams, 0);
+        <div className="border-border bg-surface flex items-center justify-between gap-4 rounded-2xl border p-5">
+          <div>
+            <p className="text-secondary text-sm">Selected day</p>
+            <h2 className="text-lg font-semibold">{formattedDate}</h2>
+          </div>
 
-        const formattedDate = dateFormatter.format(new Date(`${date}T12:00:00`));
+          <div>
+            <input ref={dateInputRef} type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} className="sr-only" aria-label="Choose feeding log date" />
 
-        return (
-          <article key={date} className="border-border bg-surface rounded-2xl border p-5">
-            <div className="flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h3 className="text-lg font-semibold">{formattedDate}</h3>
+            <button type="button" onClick={() => dateInputRef.current?.showPicker()} className="border-border bg-surface-elevated hover:border-primary flex items-center gap-2 rounded-xl border px-4 py-2 transition-colors">
+              <CalendarDays className="text-primary size-5" />
+              <span className="text-sm font-medium">Choose date</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-                <p className="text-secondary text-sm">
-                  {meals.length} {meals.length === 1 ? 'meal' : 'meals'} recorded
-                </p>
-              </div>
+      {/* Daily summary */}
+      <div className="border-border bg-surface rounded-2xl border p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-semibold">Feeding history</h3>
+            <p className="text-secondary mt-1 text-sm">
+              {selectedMeals.length} {selectedMeals.length === 1 ? 'meal' : 'meals'} recorded
+            </p>
+          </div>
 
-              <div className="text-right">
-                <p className="text-primary text-lg font-bold tabular-nums">{dailyTotal} g</p>
+          <div className="text-right">
+            <p className="text-primary text-lg font-bold tabular-nums">{dailyTotal} g</p>
+            <p className="text-secondary text-sm">Daily total</p>
+          </div>
+        </div>
 
-                <p className="text-secondary text-sm">Daily total</p>
-              </div>
-            </div>
-
-            <PetMealCard meals={meals} />
-          </article>
-        );
-      })}
+        {selectedMeals.length > 0 ? (
+          <PetMealCard meals={selectedMeals} />
+        ) : (
+          <div className="border-border mt-5 border-t py-8 text-center">
+            <p className="font-medium">No meals recorded</p>
+            <p className="text-secondary mt-2 text-sm">There are no feeding records for this day.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

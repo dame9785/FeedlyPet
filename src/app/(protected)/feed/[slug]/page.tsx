@@ -36,6 +36,10 @@ export default async function PetFeedPage({ params }: Props) {
 
   const feedingLogs = feedingResult.data;
 
+  const initialDate = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Stockholm',
+  }).format(new Date());
+
   return (
     <section className="flex flex-1 justify-center px-4 py-10">
       <div className="w-full max-w-4xl">
@@ -49,7 +53,7 @@ export default async function PetFeedPage({ params }: Props) {
         </header>
 
         {/* Feeding history */}
-        <PetFeedingHistory feedingLogs={feedingLogs} />
+        <PetFeedingHistory feedingLogs={feedingLogs} initialDate={initialDate} />
       </div>
     </section>
   );
