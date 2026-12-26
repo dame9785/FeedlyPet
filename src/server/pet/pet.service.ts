@@ -1,6 +1,6 @@
 import type { FeedingLog, Pet } from '@/generated/prisma/client';
 
-import type { ServiceResponse } from '@/types/api/response';
+import type { ServiceResponse } from '@/types/responses/response';
 
 import { NewPetFormValues, newPetSchema } from '@/validators/pets/newPet.schemas';
 

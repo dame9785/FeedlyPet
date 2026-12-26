@@ -4,7 +4,7 @@ import { getSession } from '@/utils/getSession';
 
 import { createPet } from '@/server/pet/pet.service';
 
-import type { ServiceResponse } from '@/types/api/response';
+import type { ServiceResponse } from '@/types/responses/response';
 import type { PetResponse } from '@/types/pet/pet';
 
 import type { NewPetFormValues } from '@/validators/pets/newPet.schemas';

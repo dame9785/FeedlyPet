@@ -1,4 +1,4 @@
-import type { ServiceResponse } from '@/types/api/response';
+import type { ServiceResponse } from '@/types/responses/response';
 
 export default function handleServiceError<T>(): ServiceResponse<T> {
   return {

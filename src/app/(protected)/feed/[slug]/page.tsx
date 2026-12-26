@@ -1,3 +1,4 @@
+import AddPetFeedingButton from '@/components/pets/AddPetFeedingButton';
 import PetFeedingHistory from '@/components/pets/PetFeedingHistory';
 import { getPetBySlug, getFeedingLogsByPetId } from '@/server/pet/pet.service';
 
@@ -48,8 +49,10 @@ export default async function PetFeedPage({ params }: Props) {
           <span className="text-primary text-sm font-semibold tracking-widest uppercase">Pet activity</span>
 
           <h1 className="text-heading-lg">{pet.name}s Feeding Log</h1>
-
           <p className="text-secondary max-w-xl text-sm leading-relaxed">Track meals, monitor portions and keep track of your pets feeding history.</p>
+
+          {/* Adding feed button */}
+          <AddPetFeedingButton />
         </header>
 
         {/* Feeding history */}
