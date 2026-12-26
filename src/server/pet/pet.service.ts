@@ -4,7 +4,7 @@ import type { ServiceResponse } from '@/types/responses/response';
 
 import { NewPetFormValues, newPetSchema } from '@/validators/pets/newPet.schemas';
 
-import { create as createPetRepository, getPets as getPetRepository, getPetBySlug as getPetBySlugRepository, getFeedingLogsByPetId as getFeedingLogsByPetIdRepository } from '@/server/pet/pet.repository';
+import { create as createPetRepository, getPets as getPetRepository, getPetBySlug as getPetBySlugRepository, getFeedingLogsByPetId as getFeedingLogsByPetIdRepository, getPetsByUserId as getPetsByUserIdRepository } from '@/server/pet/pet.repository';
 
 import { generateSlug } from '@/utils/generateSlug';
 import { isUniqueConstraintError } from '@/utils/isUniqueConstraintError';
@@ -136,6 +136,26 @@ export async function getFeedingLogsByPetId(petId: string): Promise<ServiceRespo
   } catch (error: unknown) {
     console.error('Get feeding logs service error:', error);
 
+    return {
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Something went wrong. Please try again.',
+      },
+    };
+  }
+}
+
+//GET ALL PETS BY USER ID
+export async function getPetsByUserId(userId: string): Promise<ServiceResponse<Pet[]>> {
+  try {
+    const pets = await getPetsByUserIdRepository(userId);
+    return {
+      success: true,
+      data: pets,
+    };
+  } catch (error: unknown) {
+    console.error('Get pets by user id error:', error);
     return {
       success: false,
       error: {

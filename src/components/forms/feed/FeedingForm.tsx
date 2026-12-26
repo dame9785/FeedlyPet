@@ -15,9 +15,16 @@ import handleFormError from '@/utils/handleFormError';
 
 //Lucide react icons
 import { PenTool } from 'lucide-react';
+import { PetOption } from '@/types/pet/pet';
+import PetSelector from './PetSelector';
 
-export default function FeedingForm() {
+type Props = {
+  pets: PetOption[];
+};
+
+export default function FeedingForm({ pets }: Props) {
   const defaultValues: AddFeedingFormValues = {
+    petId: '',
     foodName: '',
     amountGrams: 0,
     fedAt: new Date(),
@@ -76,6 +83,15 @@ export default function FeedingForm() {
             {(field) => (
               <FormField label="Notes" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<PenTool size={18} />} required>
                 <Input id={field.name} name={field.name} type="text" placeholder="Enter note" autoComplete="foodName" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              </FormField>
+            )}
+          </form.Field>
+
+          {/* Pet selector */}
+          <form.Field name="petId">
+            {(field) => (
+              <FormField label="Select pet" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
+                <PetSelector pets={pets} value={field.state.value} onChange={field.handleChange} onBlur={field.handleBlur} />
               </FormField>
             )}
           </form.Field>

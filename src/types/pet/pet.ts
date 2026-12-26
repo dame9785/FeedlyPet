@@ -17,3 +17,8 @@ export type PetResponse = {
   updatedAt: string;
   slug: string;
 };
+
+export type PetOption = {
+  id: string;
+  name: string;
+};

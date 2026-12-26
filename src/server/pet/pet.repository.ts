@@ -27,7 +27,7 @@ export async function getPets(userId: string): Promise<Pet[]> {
 
 //Find pet by slug
 export async function findPetBySlug(slug: string): Promise<{ id: string } | null> {
-  return prisma.pet.findUnique({
+  return await prisma.pet.findUnique({
     where: { slug },
     select: { id: true },
   });
@@ -35,17 +35,24 @@ export async function findPetBySlug(slug: string): Promise<{ id: string } | null
 
 //Get Pet by slug
 export async function getPetBySlug(slug: string): Promise<Pet | null> {
-  return prisma.pet.findUnique({
+  return await prisma.pet.findUnique({
     where: { slug },
   });
 }
 
 // Get all feeding logs by pet ID
 export async function getFeedingLogsByPetId(petId: string): Promise<FeedingLog[]> {
-  return prisma.feedingLog.findMany({
+  return await prisma.feedingLog.findMany({
     where: { petId },
     orderBy: {
       fedAt: 'desc',
     },
+  });
+}
+
+//Get pets by user id
+export async function getPetsByUserId(userId: string): Promise<Pet[]> {
+  return await prisma.pet.findMany({
+    where: { userId },
   });
 }

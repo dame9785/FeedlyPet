@@ -24,7 +24,7 @@ export default function Modal({ isOpen, onClose, title, children }: Props) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onclose]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

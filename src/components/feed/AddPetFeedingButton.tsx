@@ -5,8 +5,13 @@ import { useState } from 'react';
 import Button from '../ui/Button';
 import Modal from '../modals/AddFeedModal';
 import FeedingForm from '../forms/feed/FeedingForm';
+import { PetOption } from '@/types/pet/pet';
 
-export default function AddPetFeedingButton() {
+type Props = {
+  pets: PetOption[];
+};
+
+export default function AddPetFeedingButton({ pets }: Props) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleOpen = () => setIsOpen(true);
@@ -19,7 +24,7 @@ export default function AddPetFeedingButton() {
       </Button>
 
       <Modal isOpen={isOpen} onClose={handleClose} title="Add food intake">
-        <FeedingForm />
+        <FeedingForm pets={pets} />
       </Modal>
     </>
   );
