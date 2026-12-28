@@ -31,7 +31,7 @@ export default function PetCard({ pet }: Props) {
         <div className="border-border mx-5 border-t" />
 
         {/* Pet information */}
-        <PetInformation pet={pet} age={age} />
+        <PetInformation pet={pet} />
       </article>
     </Link>
   );

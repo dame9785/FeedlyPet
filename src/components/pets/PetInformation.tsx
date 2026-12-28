@@ -1,23 +1,26 @@
+import Link from 'next/link';
+import { Pencil } from 'lucide-react';
 import { PetResponse } from '@/types/pet/pet';
 
 type Props = {
   pet: PetResponse;
-  age: number | null;
 };
 
-export default function PetInformation({ pet, age }: Props) {
+export default function PetInformation({ pet }: Props) {
   return (
-    <div className="grid grid-cols-2 gap-3 p-5">
-      <div className="bg-surface-elevated rounded-lg p-3">
-        <p className="text-text-muted text-xs font-medium">Age</p>
+    <div className="p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-text-primary font-semibold">Pet Information</h2>
 
-        <p className="text-text-primary mt-1 text-base font-semibold">{age !== 0 || null ? age : 'Not specified'}</p>
+        <Link href={`/pets/${pet.slug}/edit`} className="text-primary flex items-center gap-2 text-sm font-medium hover:opacity-80">
+          <Pencil size={16} />
+          Edit
+        </Link>
       </div>
 
-      <div className="bg-surface-elevated rounded-lg p-3">
-        <p className="text-text-muted text-xs font-medium">Weight</p>
-
-        <p className="text-text-primary mt-1 text-base font-semibold">{pet.weightKg !== null ? `${pet.weightKg} kg` : 'Not specified'}</p>
+      <div className="grid grid-cols-2 gap-3">
+        {/* Age */}
+        {/* Weight */}
       </div>
     </div>
   );

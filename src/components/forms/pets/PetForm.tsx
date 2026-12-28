@@ -23,10 +23,16 @@ import { newPetSchema, type NewPetFormValues } from '@/validators/pets/newPet.sc
 import handleFormError from '@/utils/handleFormError';
 import handleFormSuccess from '@/utils/handleFormSuccess';
 
-//Actions
-import { createPetAction } from '@/actions/pet.actions';
+// Actions
+import { createPetAction, updatePetAction } from '@/actions/pet.actions';
 
-export default function PetForm() {
+type Props = {
+  mode: 'Add' | 'Edit';
+  initialValues?: NewPetFormValues;
+  petId?: string;
+};
+
+export default function PetForm({ mode, initialValues, petId }: Props) {
   const router = useRouter();
 
   const defaultValues: NewPetFormValues = {
@@ -39,18 +45,27 @@ export default function PetForm() {
   };
 
   const form = useForm({
-    defaultValues,
+    defaultValues: initialValues ?? defaultValues,
+
     validators: {
       onSubmit: newPetSchema,
       onBlur: newPetSchema,
     },
+
     onSubmit: async ({ value }) => {
       try {
-        const result = await createPetAction(value);
+        // Create or update pet
+        const result = mode === 'Add' ? await createPetAction(value) : petId ? await updatePetAction(petId, value) : null;
 
+        if (!result) {
+          handleFormError('Something went wrong', 'Pet ID is missing.');
+          return;
+        }
+
+        // Handle errors
         if (!result.success) {
           switch (result.error.code) {
-            case 'VALIDATION_ERROR':
+            case 'VALIDATION_ERROR': {
               const errors = result.error.fieldErrors;
 
               form.setFieldMeta('name', (meta) => ({
@@ -94,21 +109,32 @@ export default function PetForm() {
               }));
 
               return;
+            }
+
             case 'NETWORK_ERROR':
-              console.log('Network error:', result);
-              handleFormError('Network error', 'Network error please try again.');
+              handleFormError('Network error', 'Network error, please try again.');
               return;
+
+            case 'UNAUTHORIZED':
+              handleFormError('Unauthorized', 'Please log in and try again.');
+              return;
+
+            case 'NOT_FOUND':
+              handleFormError('Pet not found', 'The pet could not be found.');
+              return;
+
             default:
-              handleFormError('Failed to add pet', result.error.message);
+              handleFormError(mode === 'Add' ? 'Failed to add pet' : 'Failed to update pet', result.error.message);
               return;
           }
         }
 
         // Success
-        handleFormSuccess('Pet Successfully created', '');
+        handleFormSuccess(mode === 'Add' ? 'Pet successfully created' : 'Pet successfully updated', '');
+
         router.push('/pets');
       } catch (error: unknown) {
-        console.error('Unexpected error creating pet:', error);
+        console.error('Unexpected pet form error:', error);
 
         handleFormError('Something went wrong', 'Please try again later.');
       }
@@ -124,7 +150,7 @@ export default function PetForm() {
         form.handleSubmit();
       }}
     >
-      <FormTitle title="Add a new pet" description="Register your pet to start tracking feeding times, food portions and daily routines." />
+      <FormTitle title={mode === 'Add' ? 'Add new pet' : 'Update pet'} description={mode === 'Add' ? 'Register your pet to start tracking feeding times, food portions and daily routines.' : 'Update your pet information.'} />
 
       <FormCard>
         <div className="flex flex-col gap-5">
@@ -209,7 +235,7 @@ export default function PetForm() {
             >
               {({ isSubmitting }) => (
                 <Button type="submit" variant="primary" size="m" className="w-full" disabled={isSubmitting} loading={isSubmitting}>
-                  {isSubmitting ? 'Creating...' : 'Create'}
+                  {isSubmitting ? (mode === 'Add' ? 'Creating...' : 'Updating...') : mode === 'Add' ? 'Create Pet' : 'Update Pet'}
                 </Button>
               )}
             </form.Subscribe>
