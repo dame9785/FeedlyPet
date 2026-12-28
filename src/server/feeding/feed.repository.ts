@@ -38,3 +38,10 @@ export async function updateFeedingLog(
     },
   });
 }
+
+// DELETE FEEDING LOG
+export async function deleteFeedingLog(id: string) {
+  return prisma.feedingLog.delete({
+    where: { id },
+  });
+}

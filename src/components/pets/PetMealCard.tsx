@@ -1,6 +1,7 @@
 import type { FeedingLog } from '@/generated/prisma/client';
 
 import EditPetFeedingButton from '@/components/feed/EditPetFeedingButton';
+import DeletePetFeedingButton from '@/components/feed/DeletePetFeedingButton';
 
 type Props = {
   meals: FeedingLog[];
@@ -24,7 +25,11 @@ export default function PetMealCard({ meals, petId }: Props) {
               </span>
             </div>
 
-            <EditPetFeedingButton petId={petId} feedingLog={meal} />
+            <div className="flex items-center gap-2">
+              <EditPetFeedingButton petId={petId} feedingLog={meal} />
+
+              <DeletePetFeedingButton feedingLogId={meal.id} />
+            </div>
           </div>
         ))}
       </div>
