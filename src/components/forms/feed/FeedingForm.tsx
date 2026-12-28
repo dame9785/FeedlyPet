@@ -1,33 +1,56 @@
-//Tanstack react-form
-import { useForm } from '@tanstack/react-form';
+'use client';
 
-//Components
+// TanStack React Form
+import { useForm } from '@tanstack/react-form';
+import { useRouter } from 'next/navigation';
+
+// Components
 import FormCard from '@/components/ui/FormCard';
 import FormTitle from '@/components/ui/FormTitle';
 import FormField from '@/components/ui/FormField';
 import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
 
-//Validation schemas
-import { AddFeedingFormValues, addFeedingSchema } from '@/validators/feed/addFeed.shcmeas';
+// Validation schemas
+import { addFeedingSchema, type AddFeedingFormValues } from '@/validators/feed/addFeed.shcmeas';
 
-//Utils
+// Utils
 import handleFormError from '@/utils/handleFormError';
+import handleFormSuccess from '@/utils/handleFormSuccess';
 
-//Lucide react icons
+// Lucide React icons
 import { PenTool } from 'lucide-react';
-import { PetOption } from '@/types/pet/pet';
-import PetSelector from './PetSelector';
+
+// Actions
+import { createFeedingLogAction } from '@/actions/feeding.actions';
 
 type Props = {
-  pets: PetOption[];
+  petId: string;
+  selectedDate: string;
+  onSuccess: () => void;
 };
 
-export default function FeedingForm({ pets }: Props) {
+// Extract an error message from TanStack Form errors
+function getFieldError(error: unknown): string | undefined {
+  if (typeof error === 'string') {
+    return error;
+  }
+
+  if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string') {
+    return error.message;
+  }
+
+  return undefined;
+}
+
+export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
+  const router = useRouter();
+
   const defaultValues: AddFeedingFormValues = {
-    petId: '',
+    petId,
     foodName: '',
     amountGrams: 0,
-    fedAt: new Date(),
+    fedAt: new Date(`${selectedDate}T12:00:00`),
     notes: '',
   };
 
@@ -39,8 +62,70 @@ export default function FeedingForm({ pets }: Props) {
     },
     onSubmit: async ({ value }) => {
       try {
+        const result = await createFeedingLogAction(value);
+
+        if (!result.success) {
+          switch (result.error.code) {
+            case 'VALIDATION_ERROR': {
+              const fieldErrors = result.error.fieldErrors;
+
+              if (fieldErrors?.foodName?.[0]) {
+                form.setFieldMeta('foodName', (meta) => ({
+                  ...meta,
+                  errors: [fieldErrors.foodName[0]],
+                }));
+              }
+
+              if (fieldErrors?.amountGrams?.[0]) {
+                form.setFieldMeta('amountGrams', (meta) => ({
+                  ...meta,
+                  errors: [fieldErrors.amountGrams[0]],
+                }));
+              }
+
+              if (fieldErrors?.fedAt?.[0]) {
+                form.setFieldMeta('fedAt', (meta) => ({
+                  ...meta,
+                  errors: [fieldErrors.fedAt[0]],
+                }));
+              }
+
+              if (fieldErrors?.notes?.[0]) {
+                form.setFieldMeta('notes', (meta) => ({
+                  ...meta,
+                  errors: [fieldErrors.notes[0]],
+                }));
+              }
+
+              handleFormError('Validation error', result.error.message);
+              return;
+            }
+
+            case 'UNAUTHORIZED':
+              handleFormError('Unauthorized', 'Please log in again.');
+              return;
+
+            case 'NOT_FOUND':
+              handleFormError('Pet not found', 'The selected pet could not be found.');
+              return;
+
+            case 'INTERNAL_SERVER_ERROR':
+              handleFormError('Server error', 'Something went wrong. Please try again later.');
+              return;
+
+            default:
+              handleFormError('Unexpected error', 'An unexpected error occurred. Please try again.');
+              return;
+          }
+        }
+
+        handleFormSuccess('Feeding recorded successfully', '');
+
+        form.reset();
+        onSuccess();
+        router.refresh();
       } catch (error: unknown) {
-        console.error('Unexpected error creating pet:', error);
+        console.error('Unexpected error creating feeding log:', error);
 
         handleFormError('Something went wrong', 'Please try again later.');
       }
@@ -63,17 +148,39 @@ export default function FeedingForm({ pets }: Props) {
           {/* Food name */}
           <form.Field name="foodName">
             {(field) => (
-              <FormField label="FoodName" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<PenTool size={18} />} required>
-                <Input id={field.name} name={field.name} type="text" placeholder="Enter food name" autoComplete="foodName" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              <FormField label="Food name" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />} required>
+                <Input id={field.name} name={field.name} type="text" placeholder="Enter food name" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
           </form.Field>
 
-          {/* Amount of gram */}
+          {/* Amount in grams */}
           <form.Field name="amountGrams">
             {(field) => (
-              <FormField label="AmountGrams" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<PenTool size={18} />} required>
+              <FormField label="Amount in grams" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />} required>
                 <Input id={field.name} name={field.name} type="number" min={1} step={1} placeholder="Enter amount of grams" value={field.state.value} onChange={(event) => field.handleChange(event.target.value === '' ? 0 : Number(event.target.value))} onBlur={field.handleBlur} />
+              </FormField>
+            )}
+          </form.Field>
+
+          {/* Feeding date */}
+          <form.Field name="fedAt">
+            {(field) => (
+              <FormField label="Feeding date" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />} required>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="date"
+                  value={Number.isNaN(field.state.value.getTime()) ? '' : field.state.value.toISOString().split('T')[0]}
+                  onChange={(event) => {
+                    const value = event.target.value;
+
+                    if (value) {
+                      field.handleChange(new Date(`${value}T12:00:00`));
+                    }
+                  }}
+                  onBlur={field.handleBlur}
+                />
               </FormField>
             )}
           </form.Field>
@@ -81,20 +188,17 @@ export default function FeedingForm({ pets }: Props) {
           {/* Notes */}
           <form.Field name="notes">
             {(field) => (
-              <FormField label="Notes" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} icon={<PenTool size={18} />} required>
-                <Input id={field.name} name={field.name} type="text" placeholder="Enter note" autoComplete="foodName" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
+              <FormField label="Notes" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />} required>
+                <Input id={field.name} name={field.name} type="text" placeholder="Enter note" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
           </form.Field>
+        </div>
 
-          {/* Pet selector */}
-          <form.Field name="petId">
-            {(field) => (
-              <FormField label="Select pet" htmlFor={field.name} error={field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined} required>
-                <PetSelector pets={pets} value={field.state.value} onChange={field.handleChange} onBlur={field.handleBlur} />
-              </FormField>
-            )}
-          </form.Field>
+        <div className="mt-5 flex justify-end">
+          <Button type="submit" variant="primary" size="m">
+            Save feeding
+          </Button>
         </div>
       </FormCard>
     </form>

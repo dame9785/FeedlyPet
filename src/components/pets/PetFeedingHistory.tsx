@@ -1,14 +1,17 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { FeedingLog } from '@/generated/prisma/client';
+import type { FeedingLog } from '@/generated/prisma/client';
 import { CalendarDays } from 'lucide-react';
 
 import PetMealCard from './PetMealCard';
 
+import AddPetFeedingButton from '@/components/pets/AddPetFeedingButton';
+
 type Props = {
   feedingLogs: FeedingLog[];
   initialDate: string;
+  petId: string;
 };
 
 const dateKeyFormatter = new Intl.DateTimeFormat('sv-SE', {
@@ -23,9 +26,8 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Stockholm',
 });
 
-export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
+export default function PetFeedingHistory({ feedingLogs, initialDate, petId }: Props) {
   const [selectedDate, setSelectedDate] = useState(initialDate);
-
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   // Get meals for selected date
@@ -37,7 +39,6 @@ export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
   // Format selected date
   const formattedDate = selectedDate ? dateFormatter.format(new Date(`${selectedDate}T12:00:00`)) : '';
 
-  // Open native date picker
   const openDatePicker = () => {
     const input = dateInputRef.current;
 
@@ -56,17 +57,21 @@ export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
       {/* Date selector */}
       <div className="border-border bg-surface flex items-center justify-between gap-4 rounded-2xl border p-5">
         <div>
-          <p className="text-secondary text-sm">Selected day</p>
+          <p className="text-text-secondary text-sm">Selected day</p>
           <h2 className="text-lg font-semibold">{formattedDate}</h2>
         </div>
 
-        <div>
-          <input ref={dateInputRef} type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} className="sr-only" aria-label="Choose feeding log date" />
+        <div className="flex items-center gap-3">
+          <AddPetFeedingButton petId={petId} selectedDate={selectedDate} />
 
-          <button type="button" onClick={openDatePicker} className="border-border bg-surface-elevated hover:border-primary flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 transition-colors">
-            <CalendarDays className="text-primary size-5" />
-            <span className="text-sm font-medium">Choose date</span>
-          </button>
+          <div className="relative">
+            <input ref={dateInputRef} type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} aria-label="Choose feeding log date" className="sr-only" />
+
+            <button type="button" onClick={openDatePicker} className="border-border bg-surface-elevated hover:border-primary flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 transition-colors">
+              <CalendarDays className="text-primary size-5" />
+              <span className="text-sm font-medium">Choose date</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -76,7 +81,7 @@ export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
           <div>
             <h3 className="text-lg font-semibold">Feeding history</h3>
 
-            <p className="text-secondary mt-1 text-sm">
+            <p className="text-text-secondary mt-1 text-sm">
               {selectedMeals.length} {selectedMeals.length === 1 ? 'meal' : 'meals'} recorded
             </p>
           </div>
@@ -84,7 +89,7 @@ export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
           <div className="text-right">
             <p className="text-primary text-lg font-bold tabular-nums">{dailyTotal} g</p>
 
-            <p className="text-secondary text-sm">Daily total</p>
+            <p className="text-text-secondary text-sm">Daily total</p>
           </div>
         </div>
 
@@ -94,7 +99,7 @@ export default function PetFeedingHistory({ feedingLogs, initialDate }: Props) {
           <div className="border-border mt-5 border-t py-8 text-center">
             <p className="font-medium">No meals recorded</p>
 
-            <p className="text-secondary mt-2 text-sm">There are no feeding records for this day.</p>
+            <p className="text-text-secondary mt-2 text-sm">There are no feeding records for this day.</p>
           </div>
         )}
       </div>

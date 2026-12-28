@@ -1,7 +1,7 @@
-import AddPetFeedingButton from '@/components/feed/AddPetFeedingButton';
+import AddPetFeedingButton from '@/components/pets/AddPetFeedingButton';
 import PetFeedingHistory from '@/components/pets/PetFeedingHistory';
 import { getCurrentUser } from '@/server/auth/getCurrentUser';
-import { getPetBySlug, getFeedingLogsByPetId, getPetsByUserId } from '@/server/pet/pet.service';
+import { getPetByUserIdAndSlug, getFeedingLogsByPetId } from '@/server/pet/pet.service';
 import { PetOption } from '@/types/pet/pet';
 
 import { notFound } from 'next/navigation';
@@ -22,22 +22,10 @@ export default async function PetFeedPage({ params }: Props) {
   // Get authenticated user
   const user = await getCurrentUser();
 
-  // Get all user's pets
-  const petsResult = await getPetsByUserId(user.id);
-  if (!petsResult.success) {
-    throw new Error('Failed to load pets');
-  }
-
-  // Only pass the data needed by the client
-  const pets: PetOption[] = petsResult.data.map((pet) => ({
-    id: pet.id,
-    name: pet.name,
-  }));
-
   const { slug } = await params;
 
   // Get pet
-  const result = await getPetBySlug(slug);
+  const result = await getPetByUserIdAndSlug(user.id, slug);
 
   if (!result.success) {
     notFound();
@@ -69,11 +57,11 @@ export default async function PetFeedPage({ params }: Props) {
           <p className="text-secondary max-w-xl text-sm leading-relaxed">Track meals, monitor portions and keep track of your pets feeding history.</p>
 
           {/* Adding feed button */}
-          <AddPetFeedingButton pets={pets} />
+          <AddPetFeedingButton petId={pet.id} selectedDate={initialDate} />
         </header>
 
         {/* Feeding history */}
-        <PetFeedingHistory feedingLogs={feedingLogs} initialDate={initialDate} />
+        <PetFeedingHistory feedingLogs={feedingLogs} initialDate={initialDate} petId={pet.id} />
       </div>
     </section>
   );

@@ -75,7 +75,7 @@ export default function FeedingSummary({ feedingLogs, petSlug }: Props) {
       )}
 
       <div className="border-border mt-6 border-t pt-4">
-        <Link href={`/pets/${petSlug}/feed`} className="text-primary hover:text-primary-hover inline-flex items-center gap-2 text-sm font-medium transition-colors">
+        <Link href={`/feed/${petSlug}`} className="text-primary hover:text-primary-hover inline-flex items-center gap-2 text-sm font-medium transition-colors">
           View feeding history
           <ArrowRight size={16} aria-hidden="true" />
         </Link>

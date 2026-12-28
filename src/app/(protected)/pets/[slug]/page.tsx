@@ -8,10 +8,12 @@ import { ArrowLeft } from 'lucide-react';
 import PetProfileHeader from '@/components/pets/PetProfileHeader';
 import PetQuickStats from '@/components/pets/PetQuickStats';
 import PetDetailInformation from '@/components/pets/PetDetailInformation';
-import FeedingSummary from '@/components/pets/FeedingSummary';
+import PetFeedingHistory from '@/components/pets/PetFeedingHistory';
 
 import { getCurrentUser } from '@/server/auth/getCurrentUser';
-import { getPetByUserIdAndSlug, getRecentFeedingLogsByPetId } from '@/server/pet/pet.service';
+import { getPetByUserIdAndSlug, getFeedingLogsByPetId } from '@/server/pet/pet.service';
+
+export const instant = false;
 
 type Props = {
   params: Promise<{
@@ -40,12 +42,24 @@ export default async function PetDetailPage({ params }: Props) {
 
   const pet = result.data;
 
-  // Get the three latest feeding logs
-  const feedingResult = await getRecentFeedingLogsByPetId(pet.id);
+  // Get all feeding logs
+  const feedingResult = await getFeedingLogsByPetId(pet.id);
 
   if (!feedingResult.success) {
-    throw new Error('Failed to load feeding activity');
+    throw new Error('Failed to load feeding history');
   }
+
+  // Get today's date in Stockholm timezone
+  const initialDate = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Stockholm',
+  }).format(new Date());
+
+  const pets = [
+    {
+      id: pet.id,
+      name: pet.name,
+    },
+  ];
 
   return (
     <main className="flex flex-1 flex-col px-4 py-8">
@@ -62,10 +76,11 @@ export default async function PetDetailPage({ params }: Props) {
         {/* Quick stats */}
         <PetQuickStats pet={pet} />
 
-        {/* Pet information */}
+        {/* Basic pet information */}
         <PetDetailInformation pet={pet} />
 
-        <FeedingSummary feedingLogs={feedingResult.data} petSlug={pet.slug} />
+        {/* Pet feeding summuary */}
+        <PetFeedingHistory feedingLogs={feedingResult.data} initialDate={initialDate} petId={pet.id} />
       </div>
     </main>
   );
