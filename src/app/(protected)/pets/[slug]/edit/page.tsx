@@ -13,16 +13,11 @@ type Props = {
 };
 
 export default async function EditPetPage({ params }: Props) {
-  // Opt out of prerendering
   await connection();
 
-  // Get route params
   const { slug } = await params;
-
-  // Get authenticated user
   const user = await getCurrentUser();
 
-  // Get specific pet belonging to user
   const petResult = await getPetByUserIdAndSlug(user.id, slug);
 
   if (!petResult.success) {
@@ -36,13 +31,15 @@ export default async function EditPetPage({ params }: Props) {
   const pet = petResult.data;
 
   // Map database values to form values
+  const birthDate = pet.birthDate?.toISOString().split('T')[0] ?? '';
+
   const initialValues = {
     name: pet.name,
     species: pet.species,
     sex: pet.sex,
-    birthDate: pet.birthDate ? pet.birthDate.toISOString().split('T')[0] : '',
+    birthDate,
     birthDateIsEstimated: pet.birthDateIsEstimated,
-    weightKg: pet.weightKg ? Number(pet.weightKg) : undefined,
+    weightKg: pet.weightKg !== null ? Number(pet.weightKg) : undefined,
   };
 
   return (

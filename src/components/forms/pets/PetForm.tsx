@@ -132,7 +132,12 @@ export default function PetForm({ mode, initialValues, petId }: Props) {
         // Success
         handleFormSuccess(mode === 'Add' ? 'Pet successfully created' : 'Pet successfully updated', '');
 
-        router.push('/pets');
+        // Redirect
+        if (mode === 'Add') {
+          router.push('/pets');
+        } else {
+          router.push(`/pets/${result.data.slug}`);
+        }
       } catch (error: unknown) {
         console.error('Unexpected pet form error:', error);
 

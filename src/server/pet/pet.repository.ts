@@ -96,3 +96,12 @@ export async function update(petId: string, userId: string, formValue: NewPetFor
     },
   });
 }
+
+// GET RECENT FEEDING LOGS BY PET ID
+export async function getRecentFeedingLogsByPetId(petId: string): Promise<FeedingLog[]> {
+  return prisma.feedingLog.findMany({
+    where: { petId },
+    orderBy: { fedAt: 'desc' },
+    take: 3,
+  });
+}

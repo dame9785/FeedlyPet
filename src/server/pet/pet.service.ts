@@ -12,6 +12,7 @@ import {
   getPetByUserIdAndSlug as getPetByUserIdAndSlugRepository,
   getPetByIdAndUserId as getPetByIdAndUserIdRepository,
   update as updatePetRepository,
+  getRecentFeedingLogsByPetId as getRecentFeedingLogsByPetIdRepository,
 } from '@/server/pet/pet.repository';
 
 import { generateSlug } from '@/utils/generateSlug';
@@ -258,6 +259,28 @@ export async function updatePet(petId: string, userId: string, formValue: unknow
     };
   } catch (error: unknown) {
     console.error('Update pet service error:', error);
+
+    return {
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Something went wrong. Please try again.',
+      },
+    };
+  }
+}
+
+// GET RECENT FEEDING LOGS BY PET ID
+export async function getRecentFeedingLogsByPetId(petId: string): Promise<ServiceResponse<FeedingLog[]>> {
+  try {
+    const feedingLogs = await getRecentFeedingLogsByPetIdRepository(petId);
+
+    return {
+      success: true,
+      data: feedingLogs,
+    };
+  } catch (error: unknown) {
+    console.error('Get recent feeding logs error:', error);
 
     return {
       success: false,

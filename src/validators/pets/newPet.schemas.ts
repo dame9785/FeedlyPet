@@ -30,4 +30,7 @@ export const newPetSchema = z
     }
   });
 
+export const updatePetSchema = newPetSchema;
+
 export type NewPetFormValues = z.infer<typeof newPetSchema>;
+export type EdittPetFormValues = z.infer<typeof updatePetSchema>;
