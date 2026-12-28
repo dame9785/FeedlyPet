@@ -7,12 +7,9 @@ import { createPet, updatePet } from '@/server/pet/pet.service';
 import type { ServiceResponse } from '@/types/responses/response';
 import type { PetResponse } from '@/types/pet/pet';
 
-import type { NewPetFormValues } from '@/validators/pets/newPet.schemas';
-
 // CREATE PET
-export async function createPetAction(data: NewPetFormValues): Promise<ServiceResponse<PetResponse>> {
+export async function createPetAction(data: unknown): Promise<ServiceResponse<PetResponse>> {
   try {
-    // Get authenticated session
     const session = await getSession();
 
     if (!session) {
@@ -20,12 +17,11 @@ export async function createPetAction(data: NewPetFormValues): Promise<ServiceRe
         success: false,
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Unauthorized',
+          message: 'Please log in to continue.',
         },
       };
     }
 
-    // Create pet
     const result = await createPet(data, session.user.id);
 
     if (!result.success) {
@@ -34,7 +30,6 @@ export async function createPetAction(data: NewPetFormValues): Promise<ServiceRe
 
     const pet = result.data;
 
-    // Map Prisma Pet to PetResponse
     return {
       success: true,
       data: {
@@ -59,9 +54,8 @@ export async function createPetAction(data: NewPetFormValues): Promise<ServiceRe
 }
 
 // UPDATE PET
-export async function updatePetAction(petId: string, data: NewPetFormValues): Promise<ServiceResponse<PetResponse>> {
+export async function updatePetAction(petId: string, data: unknown): Promise<ServiceResponse<PetResponse>> {
   try {
-    // Get authenticated session
     const session = await getSession();
 
     if (!session) {
@@ -69,12 +63,11 @@ export async function updatePetAction(petId: string, data: NewPetFormValues): Pr
         success: false,
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Unauthorized',
+          message: 'Please log in to continue.',
         },
       };
     }
 
-    // Update pet
     const result = await updatePet(petId, session.user.id, data);
 
     if (!result.success) {
@@ -83,7 +76,6 @@ export async function updatePetAction(petId: string, data: NewPetFormValues): Pr
 
     const pet = result.data;
 
-    // Map Prisma Pet to PetResponse
     return {
       success: true,
       data: {

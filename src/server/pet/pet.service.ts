@@ -19,7 +19,7 @@ import { generateSlug } from '@/utils/generateSlug';
 import { isUniqueConstraintError } from '@/utils/isUniqueConstraintError';
 
 // CREATE PET
-export async function createPet(formValue: NewPetFormValues, userId: string): Promise<ServiceResponse<Pet>> {
+export async function createPet(formValue: unknown, userId: string): Promise<ServiceResponse<Pet>> {
   try {
     const validation = newPetSchema.safeParse(formValue);
 

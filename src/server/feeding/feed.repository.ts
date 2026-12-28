@@ -19,8 +19,20 @@ export async function getFeedingLogById(id: string) {
   });
 }
 
+export async function deleteFeedingLog(id: string, userId: string) {
+  return prisma.feedingLog.deleteMany({
+    where: {
+      id,
+      pet: {
+        userId,
+      },
+    },
+  });
+}
+
 export async function updateFeedingLog(
   id: string,
+  userId: string,
   data: {
     foodName?: string;
     amountGrams: number;
@@ -28,20 +40,18 @@ export async function updateFeedingLog(
     notes?: string;
   },
 ) {
-  return prisma.feedingLog.update({
-    where: { id },
+  return prisma.feedingLog.updateMany({
+    where: {
+      id,
+      pet: {
+        userId,
+      },
+    },
     data: {
       foodName: data.foodName?.trim() || null,
       amountGrams: data.amountGrams,
       fedAt: data.fedAt,
       notes: data.notes?.trim() || null,
     },
-  });
-}
-
-// DELETE FEEDING LOG
-export async function deleteFeedingLog(id: string) {
-  return prisma.feedingLog.delete({
-    where: { id },
   });
 }

@@ -1,10 +1,12 @@
 import { updateFeedingSchema } from '@/validators/feed/updateFeed.schema';
+import { addFeedingSchema } from '@/validators/feed/addFeed.shcmeas';
 
 import { createFeedingLog as createFeedingLogRepository, getFeedingLogById as getFeedingLogByIdRepository, updateFeedingLog as updateFeedingLogRepository, deleteFeedingLog as deleteFeedingLogRepository } from '@/server/feeding/feed.repository';
+
 import { getPetByIdAndUserId as getPetByIdAndUserIdRepository } from '@/server/pet/pet.repository';
-import { ServiceResponse } from '@/types/responses/response';
-import { FeedingLog } from '@/generated/prisma/client';
-import { addFeedingSchema } from '@/validators/feed/addFeed.shcmeas';
+
+import type { ServiceResponse } from '@/types/responses/response';
+import type { FeedingLog } from '@/generated/prisma/client';
 
 // CREATE FEEDING LOG
 export async function createFeedingLog(formValue: unknown, userId: string): Promise<ServiceResponse<FeedingLog>> {
@@ -25,7 +27,6 @@ export async function createFeedingLog(formValue: unknown, userId: string): Prom
 
     const data = validation.data;
 
-    // Check that pet belongs to authenticated user
     // Check that pet belongs to authenticated user
     const pet = await getPetByIdAndUserIdRepository(data.petId, userId);
 
@@ -108,8 +109,31 @@ export async function updateFeedingLog(id: string, formValue: unknown, userId: s
       };
     }
 
-    // Update feeding log
-    const updatedFeedingLog = await updateFeedingLogRepository(id, validation.data);
+    // Update feeding log with ownership verification
+    const result = await updateFeedingLogRepository(id, userId, validation.data);
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Feeding log not found.',
+        },
+      };
+    }
+
+    // Get updated feeding log
+    const updatedFeedingLog = await getFeedingLogByIdRepository(id);
+
+    if (!updatedFeedingLog) {
+      return {
+        success: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Feeding log not found.',
+        },
+      };
+    }
 
     return {
       success: true,
@@ -157,8 +181,18 @@ export async function deleteFeedingLog(id: string, userId: string): Promise<Serv
       };
     }
 
-    // Delete feeding log
-    await deleteFeedingLogRepository(id);
+    // Delete feeding log with ownership verification
+    const result = await deleteFeedingLogRepository(id, userId);
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Feeding log not found.',
+        },
+      };
+    }
 
     return {
       success: true,
