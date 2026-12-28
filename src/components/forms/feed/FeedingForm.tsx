@@ -1,6 +1,5 @@
 'use client';
 
-// TanStack React Form
 import { useForm } from '@tanstack/react-form';
 import { useRouter } from 'next/navigation';
 
@@ -18,19 +17,28 @@ import { addFeedingSchema, type AddFeedingFormValues } from '@/validators/feed/a
 import handleFormError from '@/utils/handleFormError';
 import handleFormSuccess from '@/utils/handleFormSuccess';
 
-// Lucide React icons
+// Icons
 import { PenTool } from 'lucide-react';
 
 // Actions
-import { createFeedingLogAction } from '@/actions/feeding.actions';
+import { createFeedingLogAction, updateFeedingLogAction } from '@/actions/feeding.actions';
+
+type FeedingInitialValues = {
+  foodName: string | null;
+  amountGrams: number;
+  fedAt: Date | string;
+  notes: string | null;
+};
 
 type Props = {
   petId: string;
   selectedDate: string;
   onSuccess: () => void;
+  mode?: 'create' | 'edit';
+  feedingLogId?: string;
+  initialValues?: FeedingInitialValues;
 };
 
-// Extract an error message from TanStack Form errors
 function getFieldError(error: unknown): string | undefined {
   if (typeof error === 'string') {
     return error;
@@ -43,26 +51,36 @@ function getFieldError(error: unknown): string | undefined {
   return undefined;
 }
 
-export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
+export default function FeedingForm({ petId, selectedDate, onSuccess, mode = 'create', feedingLogId, initialValues }: Props) {
   const router = useRouter();
 
   const defaultValues: AddFeedingFormValues = {
     petId,
-    foodName: '',
-    amountGrams: 0,
-    fedAt: new Date(`${selectedDate}T12:00:00`),
-    notes: '',
+    foodName: initialValues?.foodName ?? '',
+    amountGrams: initialValues?.amountGrams ?? 0,
+    fedAt: initialValues ? new Date(initialValues.fedAt) : new Date(`${selectedDate}T12:00:00`),
+    notes: initialValues?.notes ?? '',
   };
 
   const form = useForm({
     defaultValues,
+
     validators: {
       onSubmit: addFeedingSchema,
       onBlur: addFeedingSchema,
     },
+
     onSubmit: async ({ value }) => {
       try {
-        const result = await createFeedingLogAction(value);
+        const result =
+          mode === 'create'
+            ? await createFeedingLogAction(value)
+            : await updateFeedingLogAction(feedingLogId!, {
+                foodName: value.foodName,
+                amountGrams: value.amountGrams,
+                fedAt: value.fedAt,
+                notes: value.notes,
+              });
 
         if (!result.success) {
           switch (result.error.code) {
@@ -106,7 +124,7 @@ export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
               return;
 
             case 'NOT_FOUND':
-              handleFormError('Pet not found', 'The selected pet could not be found.');
+              handleFormError('Not found', 'The feeding log could not be found.');
               return;
 
             case 'INTERNAL_SERVER_ERROR':
@@ -119,13 +137,13 @@ export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
           }
         }
 
-        handleFormSuccess('Feeding recorded successfully', '');
+        handleFormSuccess(mode === 'create' ? 'Feeding recorded successfully' : 'Feeding updated successfully', '');
 
         form.reset();
         onSuccess();
         router.refresh();
       } catch (error: unknown) {
-        console.error('Unexpected error creating feeding log:', error);
+        console.error('Feeding form submission error:', error);
 
         handleFormError('Something went wrong', 'Please try again later.');
       }
@@ -141,14 +159,14 @@ export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
         form.handleSubmit();
       }}
     >
-      <FormTitle title="Add feed" description="Add feed to your pet" />
+      <FormTitle title={mode === 'create' ? 'Add feed' : 'Edit feed'} description={mode === 'create' ? 'Add feed to your pet' : 'Update your feeding information'} />
 
       <FormCard>
         <div className="flex flex-col gap-5">
           {/* Food name */}
           <form.Field name="foodName">
             {(field) => (
-              <FormField label="Food name" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />} required>
+              <FormField label="Food name" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />}>
                 <Input id={field.name} name={field.name} type="text" placeholder="Enter food name" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
@@ -175,9 +193,7 @@ export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
                   onChange={(event) => {
                     const value = event.target.value;
 
-                    if (value) {
-                      field.handleChange(new Date(`${value}T12:00:00`));
-                    }
+                    field.handleChange(value ? new Date(`${value}T12:00:00`) : new Date(''));
                   }}
                   onBlur={field.handleBlur}
                 />
@@ -188,7 +204,7 @@ export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
           {/* Notes */}
           <form.Field name="notes">
             {(field) => (
-              <FormField label="Notes" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />} required>
+              <FormField label="Notes" htmlFor={field.name} error={getFieldError(field.state.meta.errors[0])} icon={<PenTool size={18} />}>
                 <Input id={field.name} name={field.name} type="text" placeholder="Enter note" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} />
               </FormField>
             )}
@@ -196,9 +212,13 @@ export default function FeedingForm({ petId, selectedDate, onSuccess }: Props) {
         </div>
 
         <div className="mt-5 flex justify-end">
-          <Button type="submit" variant="primary" size="m">
-            Save feeding
-          </Button>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button type="submit" variant="primary" size="m" disabled={isSubmitting}>
+                {isSubmitting ? 'Saving...' : mode === 'create' ? 'Save feeding' : 'Update feeding'}
+              </Button>
+            )}
+          </form.Subscribe>
         </div>
       </FormCard>
     </form>

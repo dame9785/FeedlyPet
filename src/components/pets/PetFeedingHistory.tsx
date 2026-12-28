@@ -94,7 +94,7 @@ export default function PetFeedingHistory({ feedingLogs, initialDate, petId }: P
         </div>
 
         {selectedMeals.length > 0 ? (
-          <PetMealCard meals={selectedMeals} />
+          <PetMealCard meals={selectedMeals} petId={petId} />
         ) : (
           <div className="border-border mt-5 border-t py-8 text-center">
             <p className="font-medium">No meals recorded</p>

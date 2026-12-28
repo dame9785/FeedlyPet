@@ -1,23 +1,30 @@
-import { FeedingLog } from '@/generated/prisma/client';
+import type { FeedingLog } from '@/generated/prisma/client';
+
+import EditPetFeedingButton from '@/components/feed/EditPetFeedingButton';
 
 type Props = {
   meals: FeedingLog[];
+  petId: string;
 };
 
-export default function PetMealCard({ meals }: Props) {
+export default function PetMealCard({ meals, petId }: Props) {
   return (
     <div className="border-border mt-5 border-t pt-5">
       <div className="flex flex-col gap-3">
         {meals.map((meal, index) => (
-          <div key={meal.id} className="bg-surface-elevated border-border flex items-center gap-3 rounded-xl border px-4 py-3">
-            <span className="text-secondary text-base font-semibold">Meal {index + 1}</span>
+          <div key={meal.id} className="bg-surface-elevated border-border flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
+            <div className="flex items-center gap-3">
+              <span className="text-text-secondary text-base font-semibold">Meal {index + 1}</span>
 
-            <span className="text-primary text-m font-bold tabular-nums">
-              {new Intl.DateTimeFormat('en-GB', {
-                timeStyle: 'short',
-                timeZone: 'Europe/Stockholm',
-              }).format(meal.fedAt)}
-            </span>
+              <span className="text-primary text-base font-bold tabular-nums">
+                {new Intl.DateTimeFormat('en-GB', {
+                  timeStyle: 'short',
+                  timeZone: 'Europe/Stockholm',
+                }).format(meal.fedAt)}
+              </span>
+            </div>
+
+            <EditPetFeedingButton petId={petId} feedingLog={meal} />
           </div>
         ))}
       </div>

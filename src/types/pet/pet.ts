@@ -22,3 +22,11 @@ export type PetOption = {
   id: string;
   name: string;
 };
+
+export type CreateFeedingLogData = {
+  petId: string;
+  foodName?: string;
+  amountGrams: number;
+  fedAt: Date;
+  notes?: string;
+};
